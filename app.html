@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pinellas Intelligence Platform</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #060D1A;
+    color: #EDF2F7;
+    font-family: 'Montserrat', system-ui, sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* ── Title Bar ── */
+  .titlebar {
+    height: 48px;
+    background: rgba(6,13,26,0.98);
+    border-bottom: 1px solid #2A1E08;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    -webkit-app-region: drag;
+    flex-shrink: 0;
+  }
+
+  .titlebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    -webkit-app-region: no-drag;
+  }
+
+  .titlebar-emblem {
+    width: 28px;
+    height: 28px;
+    border: 1.5px solid #C9A84C;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    color: #C9A84C;
+    flex-shrink: 0;
+  }
+
+  .titlebar-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #E8C97E;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+
+  /* ── Tab Bar ── */
+  .tabbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    flex-wrap: nowrap;
+    overflow: hidden;
+    -webkit-app-region: no-drag;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid transparent;
+    color: #4A6080;
+    transition: all 0.2s;
+    white-space: nowrap;
+    -webkit-app-region: no-drag;
+  }
+
+  .tab:hover { color: #94A3B8; border-color: #2A1E08; background: #100D05; }
+
+  .tab.active {
+    color: #E8C97E;
+    border-color: rgba(201,168,76,0.35);
+    background: rgba(201,168,76,0.08);
+  }
+
+  .tab-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #4A6080;
+    flex-shrink: 0;
+  }
+
+  .tab.active .tab-dot {
+    background: #C9A84C;
+    box-shadow: 0 0 6px #C9A84C;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:.5} }
+
+  /* ── Toolbar ── */
+  .toolbar {
+    height: 40px;
+    background: #0B1525;
+    border-bottom: 1px solid #1A2E4A;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    gap: 8px;
+    flex-shrink: 0;
+    -webkit-app-region: drag;
+  }
+
+  .toolbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid #1A2E4A;
+    color: #94A3B8;
+    background: transparent;
+    transition: all 0.2s;
+    -webkit-app-region: no-drag;
+  }
+
+  .toolbar-btn:hover { color: #EDF2F7; border-color: #C9A84C; background: rgba(201,168,76,0.08); }
+  .toolbar-btn.primary { color: #E8C97E; border-color: rgba(201,168,76,0.3); }
+
+  .toolbar-url {
+    flex: 1;
+    height: 26px;
+    background: rgba(6,13,26,0.8);
+    border: 1px solid #1A2E4A;
+    border-radius: 4px;
+    padding: 0 10px;
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: #4A6080;
+    -webkit-app-region: no-drag;
+  }
+
+  .toolbar-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: #4A6080;
+    -webkit-app-region: no-drag;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2FBF71;
+    box-shadow: 0 0 6px #2FBF71;
+  }
+
+  .status-dot.loading {
+    background: #C9A84C;
+    box-shadow: 0 0 6px #C9A84C;
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  /* ── WebView Container ── */
+  .webview-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  webview {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: none;
+  }
+
+  webview.active { display: flex; }
+
+  /* ── Loading Screen ── */
+  .loading-screen {
+    position: absolute;
+    inset: 0;
+    background: #060D1A;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    z-index: 100;
+  }
+
+  .loading-screen.hidden { display: none; }
+
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #2A1E08;
+    border-top-color: #C9A84C;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .loading-title {
+    font-size: 22px;
+    font-family: 'Georgia', serif;
+    color: #E8C97E;
+    font-style: italic;
+  }
+
+  .loading-sub {
+    font-size: 11px;
+    color: #4A6080;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .loading-progress {
+    width: 200px;
+    height: 2px;
+    background: #1A2E4A;
+    border-radius: 1px;
+    overflow: hidden;
+  }
+
+  .loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #C9A84C, #E8C97E);
+    border-radius: 1px;
+    animation: progress 2s ease-in-out infinite;
+    width: 40%;
+  }
+
+  @keyframes progress {
+    0%   { transform: translateX(-100%); }
+    100% { transform: translateX(400%); }
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- Title Bar -->
+<div class="titlebar">
+  <div class="titlebar-logo">
+    <div class="titlebar-emblem">P·I</div>
+    <div class="titlebar-name">Pinellas Intelligence Platform</div>
+  </div>
+
+  <div class="tabbar">
+    <div class="tab active" data-tab="report" onclick="switchTab('report')">
+      <span class="tab-dot"></span>Market Report
+    </div>
+    <div class="tab" data-tab="sales" onclick="switchTab('sales')">
+      <span class="tab-dot"></span>Sales Registry
+    </div>
+    <div class="tab" data-tab="matchmaker" onclick="switchTab('matchmaker')">
+      <span class="tab-dot"></span>Matchmaker
+    </div>
+    <div class="tab" data-tab="fliptracker" onclick="switchTab('fliptracker')">
+      <span class="tab-dot"></span>Flip Tracker
+    </div>
+    <div class="tab" data-tab="entityintel" onclick="switchTab('entityintel')">
+      <span class="tab-dot"></span>Entity Intel
+    </div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <button class="toolbar-btn primary" onclick="refreshActive()" title="Refresh (Ctrl+R)">↻ Refresh</button>
+  <button class="toolbar-btn" onclick="goBack()" title="Back">← Back</button>
+  <button class="toolbar-btn" onclick="goForward()" title="Forward">→ Forward</button>
+  <input class="toolbar-url" id="urlBar" readonly title="Current URL">
+  <div class="toolbar-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Ready</span>
+  </div>
+  <button class="toolbar-btn" onclick="exportPDF()" title="Export PDF">⬇ PDF</button>
+</div>
+
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-spinner"></div>
+  <div class="loading-title">Pinellas Intelligence</div>
+  <div class="loading-sub">Starting local server…</div>
+  <div class="loading-progress"><div class="loading-bar"></div></div>
+</div>
+
+<!-- WebView Container -->
+<div class="webview-container">
+  <webview id="wv-report"      class="active" src="http://127.0.0.1:8092/pinellas_report/"      allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+  <webview id="wv-sales"                      src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+  <webview id="wv-matchmaker"                 src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+  <webview id="wv-fliptracker"                src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+  <webview id="wv-entityintel"                src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+</div>
+
+<script>
+let PHP_PORT = 8092;
+let activeTab = 'report';
+
+const TABS = {
+  report:      () => `http://127.0.0.1:${PHP_PORT}/pinellas_report/`,
+  sales:       () => `http://127.0.0.1:${PHP_PORT}/realestate_tracker/`,
+  matchmaker:  () => `http://127.0.0.1:${PHP_PORT}/pinellis_matchmaker/`,
+  fliptracker: () => `http://127.0.0.1:${PHP_PORT}/pinellas_fliptracker/`,
+  entityintel: () => `http://127.0.0.1:${PHP_PORT}/entity_intel/`,
+};
+
+async function init() {
+  if (window.electronAPI) {
+    PHP_PORT = await window.electronAPI.getPhpPort();
+
+    let attempts = 0;
+    const waitForReady = async () => {
+      attempts++;
+      const ready = await window.electronAPI.getServerReady();
+      if (ready) {
+        document.getElementById('loadingScreen').classList.add('hidden');
+        setupWebviewEvents();
+        // Load other tabs after report finishes
+        const reportWv = document.getElementById('wv-report');
+        if (reportWv) {
+          reportWv.addEventListener('did-finish-load', () => {
+            setTimeout(() => {
+              ['sales','matchmaker','fliptracker','entityintel'].forEach(tab => {
+                const wv = document.getElementById('wv-' + tab);
+                if (wv && (wv.src === 'about:blank' || !wv.src)) wv.src = TABS[tab]();
+              });
+            }, 1000);
+          }, { once: true });
+        }
+      } else if (attempts < 40) {
+        setTimeout(waitForReady, 300);
+      } else {
+        document.querySelector('.loading-sub').textContent = 'Server failed to start';
+      }
+    };
+    waitForReady();
+
+    window.electronAPI.onNavigate(tab => switchTab(tab));
+    window.electronAPI.onRefresh(() => refreshActive());
+    window.electronAPI.onExportPdf(() => exportPDF());
+  } else {
+    document.getElementById('loadingScreen').classList.add('hidden');
+    setupWebviewEvents();
+  }
+}
+
+function setupWebviewEvents() {
+  Object.keys(TABS).forEach(tab => {
+    const wv = document.getElementById('wv-' + tab);
+    if (!wv) return;
+    wv.addEventListener('did-start-loading', () => { if (tab === activeTab) setStatus('loading', 'Loading…'); });
+    wv.addEventListener('did-finish-load',   () => {
+      if (tab === activeTab) {
+        setStatus('ready', 'Ready');
+        updateUrlBar(wv.getURL ? wv.getURL() : TABS[tab]());
+      }
+    });
+    wv.addEventListener('did-fail-load', (e) => {
+      if (tab === activeTab && e.errorCode !== -3) setStatus('error', 'Load failed');
+    });
+  });
+}
+
+function switchTab(tab) {
+  if (tab === activeTab) return;
+  document.getElementById('wv-' + activeTab)?.classList.remove('active');
+  document.querySelector(`.tab[data-tab="${activeTab}"]`)?.classList.remove('active');
+
+  activeTab = tab;
+  const wv = document.getElementById('wv-' + tab);
+  wv?.classList.add('active');
+  document.querySelector(`.tab[data-tab="${tab}"]`)?.classList.add('active');
+
+  if (wv && (wv.src === 'about:blank' || !wv.src)) wv.src = TABS[tab]();
+  updateUrlBar(wv?.getURL ? wv.getURL() : TABS[tab]());
+}
+
+function refreshActive() {
+  const wv = document.getElementById('wv-' + activeTab);
+  if (wv) { setStatus('loading', 'Refreshing…'); wv.reload ? wv.reload() : (wv.src = TABS[activeTab]()); }
+}
+
+function goBack()    { const wv = document.getElementById('wv-' + activeTab); if (wv?.canGoBack?.())    wv.goBack(); }
+function goForward() { const wv = document.getElementById('wv-' + activeTab); if (wv?.canGoForward?.()) wv.goForward(); }
+function exportPDF() { document.getElementById('wv-' + activeTab)?.executeJavaScript('typeof exportPDF==="function"?exportPDF():window.print()'); }
+
+function setStatus(state, text) {
+  const dot  = document.getElementById('statusDot');
+  const span = document.getElementById('statusText');
+  if (dot)  { dot.className = 'status-dot' + (state==='loading'?' loading':''); if (state==='error') dot.style.background='#EF4444'; else dot.style.background=''; }
+  if (span) span.textContent = text;
+}
+
+function updateUrlBar(url) {
+  const bar = document.getElementById('urlBar');
+  if (bar && url) bar.value = url.replace(`http://127.0.0.1:${PHP_PORT}`, 'pinellas://local');
+}
+
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey||e.metaKey) && e.key==='1') switchTab('report');
+  if ((e.ctrlKey||e.metaKey) && e.key==='2') switchTab('sales');
+  if ((e.ctrlKey||e.metaKey) && e.key==='3') switchTab('matchmaker');
+  if ((e.ctrlKey||e.metaKey) && e.key==='4') switchTab('fliptracker');
+  if ((e.ctrlKey||e.metaKey) && e.key==='5') switchTab('entityintel');
+  if ((e.ctrlKey||e.metaKey) && e.key==='r') { e.preventDefault(); refreshActive(); }
+});
+
+init();
+</script>
+</body>
+</html>
