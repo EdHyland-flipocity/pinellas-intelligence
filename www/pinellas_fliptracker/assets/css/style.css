@@ -100,3 +100,10 @@ tbody td { padding:10px 12px; font-size:11px; color:var(--text2); white-space:no
 .pagination { display:flex; align-items:center; justify-content:center; gap:8px; padding:16px; }
 .page-btn { padding:6px 12px; background:var(--bg); border:1px solid var(--border); border-radius:4px; font-size:11px; color:var(--text2); cursor:pointer; transition:all 0.2s; }
 .page-btn:hover, .page-btn.active { border-color:var(--teal); color:var(--teal); }
+
+@media print {
+  @page { size: letter landscape; margin: 0.4in; }
+  .filter-card, .toolbar, button { display: none !important; }
+  .chart-section, .chart-wrap { page-break-inside: avoid; break-inside: avoid; }
+  canvas { width: 100% !important; height: 100% !important; max-width: 100%; }
+}

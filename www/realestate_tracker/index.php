@@ -17,49 +17,6 @@ $dbName    = 'rt_realestate · llc_pinellis';
 <div class="app-shell">
 
     <!-- Portfolio Navigation -->
-    <nav class="portfolio-nav">
-        <span class="portfolio-nav-label">Portfolio</span>
-        <a href="http://localhost:8080/realestate_tracker/" class="portfolio-nav-link active">
-            <span class="nav-dot"></span>Pinellas &middot; LLC
-        </a>
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/stlucie/" class="portfolio-nav-link">
-            <span class="nav-dot"></span>St. Lucie &middot; Single Family
-        </a>
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/hillsborough/" class="portfolio-nav-link">
-            <span class="nav-dot"></span>Hillsborough &middot; Property
-        </a>
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/sarasota/" class="portfolio-nav-link">
-            <span class="nav-dot"></span>Sarasota &middot; Parcel Sales
-        </a>
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/crossref/" class="portfolio-nav-link">
-            <span class="nav-dot"></span>Cross Reference
-        </a>
-
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/intelligence/" class="portfolio-nav-link">
-            <span class="nav-dot"></span>Market Intelligence
-        </a>
-
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/fliptracker/" class="portfolio-nav-link">
-            <span class="nav-dot"></span>Flip Velocity
-        </a>
-
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/brevard/" class="portfolio-nav-link">
-            <span class="nav-dot"></span>Brevard &middot; Business
-        </a>
-
-        <div class="portfolio-nav-divider"></div>
-        <a href="http://localhost:8080/charlotte/" class="portfolio-nav-link lime-active">
-            <span class="nav-dot"></span>Charlotte Sales
-        </a>
-    </nav>
-
     <!-- Top Navigation -->
     <nav class="topnav">
         <div class="topnav-brand">

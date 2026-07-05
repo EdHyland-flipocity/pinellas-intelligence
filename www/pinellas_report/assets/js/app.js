@@ -18,7 +18,8 @@ setInterval(() => {
 }, 1000);
 
 async function loadData() {
-    const res  = await fetch('api/data.php');
+    const landUse = document.getElementById('landUseFilter')?.value || '';
+    const res  = await fetch('api/data.php?land_use=' + encodeURIComponent(landUse));
     const data = await res.json();
     if (!data.success) { console.error(data.error); return; }
 
@@ -60,13 +61,11 @@ const SR_LEVELS = {
 
 function renderChart01(quarterly) {
     const labels = quarterly.map(q => q.label);
-    const prices = quarterly.map(q => q.avg_price);
-    const vols   = quarterly.map(q => q.transactions);
+    const prices = quarterly.map(q => q.avg_price !== null ? parseFloat(q.avg_price) : null);
+    const vols   = quarterly.map(q => parseInt(q.transactions) || 0);
     const peak   = Math.max(...prices.filter(Boolean));
-    const peakQ  = quarterly[prices.indexOf(peak)]?.label;
-
-    document.getElementById('insight01').textContent =
-        `● Peak: ${FMT.price(peak)} (${peakQ}) — S/R levels overlaid — correction clearly visible`;
+    const peakIdx = prices.findIndex(p => p === peak);
+    const peakQ  = peakIdx >= 0 ? quarterly[peakIdx].label : '—';
 
     // Build annotation objects
     const annotations = {};
@@ -93,17 +92,41 @@ function renderChart01(quarterly) {
         label: { content: SR_LEVELS.pivot.label, enabled: true, position: 'center', backgroundColor: 'rgba(6,13,26,0.85)', color: '#D4A017', font: { size: 9, weight: 'bold' }, padding: 3 }
     };
 
-    // Accumulation zone (below S1)
-    annotations['accumZone'] = {
-        type: 'box', scaleID: 'y1', yMin: 385000, yMax: 510000,
-        backgroundColor: 'rgba(16,185,129,0.05)', borderColor: 'transparent',
-    };
+    // ── Accumulation / Distribution zones ──
+    // Accumulation: volume rising + price flat-or-falling + NO prior uptrend (base-building)
+    // Distribution: volume rising + price flat-or-falling + prior quarter WAS rising (topping out after a rally)
+    let zoneCount = 0;
+    let accumCount = 0, distCount = 0;
+    for (let i = 2; i < prices.length; i++) {
+        if (!prices[i] || !prices[i-1] || !prices[i-2] || !vols[i] || !vols[i-1]) continue;
 
-    // Distribution zone (above R1)
-    annotations['distZone'] = {
-        type: 'box', scaleID: 'y1', yMin: 545000, yMax: 700000,
-        backgroundColor: 'rgba(239,68,68,0.05)', borderColor: 'transparent',
-    };
+        const volRising          = vols[i] > vols[i-1];
+        const priceMomentum      = prices[i] - prices[i-1];
+        const priorMomentum      = prices[i-1] - prices[i-2];
+        const priceFlatOrFalling = priceMomentum <= 0;
+        const priorWasRising     = priorMomentum > 0;
+
+        if (volRising && priceFlatOrFalling) {
+            const isDistribution = priorWasRising;
+            annotations[`zone${zoneCount++}`] = {
+                type: 'box', xScaleID: 'x', xMin: i - 0.5, xMax: i + 0.5,
+                yScaleID: 'y1', yMin: 'min', yMax: 'max',
+                backgroundColor: isDistribution ? 'rgba(239,68,68,0.10)' : 'rgba(16,185,129,0.10)',
+                borderColor: isDistribution ? 'rgba(239,68,68,0.3)' : 'rgba(16,185,129,0.3)',
+                borderWidth: 1,
+                label: {
+                    content: isDistribution ? 'DIST' : 'ACCUM',
+                    enabled: true, position: 'start',
+                    backgroundColor: isDistribution ? 'rgba(239,68,68,0.85)' : 'rgba(16,185,129,0.85)',
+                    color: '#fff', font: { size: 8, weight: 'bold' }, padding: 2,
+                }
+            };
+            if (isDistribution) distCount++; else accumCount++;
+        }
+    }
+
+    document.getElementById('insight01').textContent =
+        `● Peak: ${FMT.price(peak)} (${peakQ}) — ${accumCount} accumulation zone(s), ${distCount} distribution zone(s) detected`;
 
     new Chart(document.getElementById('chart01'), {
         data: {
@@ -501,3 +524,20 @@ function renderChart07(monthly) {
 }
 
 loadData();
+
+// Force Chart.js to recompute canvas size for print layout, then restore after
+const PRINT_CHART_IDS = ['chart01','chart02','chart03','chart04','chart05','chart06','chart07'];
+window.addEventListener('beforeprint', () => {
+  PRINT_CHART_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    const chart = el && Chart.getChart(el);
+    if (chart) chart.resize();
+  });
+});
+window.addEventListener('afterprint', () => {
+  PRINT_CHART_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    const chart = el && Chart.getChart(el);
+    if (chart) chart.resize();
+  });
+});

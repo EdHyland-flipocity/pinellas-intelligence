@@ -194,3 +194,19 @@ document.getElementById('fPerPage').addEventListener('change',  () => loadRecord
 
 loadStats();
 loadRecords(1);
+
+const PRINT_CHART_IDS = ['chart01','chart02','chart03','chart04','chart05','chart06','chart07'];
+window.addEventListener('beforeprint', () => {
+  PRINT_CHART_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    const chart = el && Chart.getChart(el);
+    if (chart) chart.resize();
+  });
+});
+window.addEventListener('afterprint', () => {
+  PRINT_CHART_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    const chart = el && Chart.getChart(el);
+    if (chart) chart.resize();
+  });
+});

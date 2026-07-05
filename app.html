@@ -261,6 +261,27 @@
     0%   { transform: translateX(-100%); }
     100% { transform: translateX(400%); }
   }
+
+.ticker-bar {
+  flex-shrink: 0; height: 40px; background: #030810;
+  border-top: 1px solid #2ABFB0; display: flex; align-items: center;
+  overflow: hidden; font-family: monospace;
+}
+.ticker-label {
+  padding: 0 12px; color: #2ABFB0; font-size: 10px; letter-spacing: .12em;
+  text-transform: uppercase; white-space: nowrap; border-right: 1px solid #2ABFB0;
+  height: 100%; display: flex; align-items: center; background: #060D1A; flex-shrink: 0;
+}
+.ticker-track { display: flex; align-items: center; white-space: nowrap; animation: tickerScroll 120s linear infinite; }
+.ticker-track:hover { animation-play-state: paused; }
+@keyframes tickerScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+.ticker-item { display: inline-flex; align-items: center; gap: 5px; padding: 0 14px; border-right: 1px solid #0F1E35; height: 32px; }
+.ticker-name { color: #8899AA; font-size: 11px; }
+.ticker-vol  { color: #C9A84C; font-size: 11px; font-weight: 700; }
+.ticker-chg.up   { color: #10B981; font-weight: 700; font-size: 12px; }
+.ticker-chg.down { color: #EF4444; font-weight: 700; font-size: 12px; }
+.ticker-chg.flat { color: #E8EDF5; font-size: 12px; }
+.ticker-chg.new  { color: #8B5CF6; font-weight: 700; font-size: 12px; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -279,6 +300,12 @@
     </div>
     <div class="tab" data-tab="sales" onclick="switchTab('sales')">
       <span class="tab-dot"></span>Sales Registry
+    </div>
+    <div class="tab" data-tab="llclookup" onclick="switchTab('llclookup')">
+      <span class="tab-dot"></span>LLC Lookup
+    </div>
+    <div class="tab" data-tab="radar" onclick="switchTab('radar')">
+      <span class="tab-dot"></span>Radar
     </div>
     <div class="tab" data-tab="matchmaker" onclick="switchTab('matchmaker')">
       <span class="tab-dot"></span>Matchmaker
@@ -317,9 +344,17 @@
 <div class="webview-container">
   <webview id="wv-report"      class="active" src="http://127.0.0.1:8092/pinellas_report/"      allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
   <webview id="wv-sales"                      src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+  <webview id="wv-llclookup"                  src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+  <webview id="wv-radar"                      src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
   <webview id="wv-matchmaker"                 src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
   <webview id="wv-fliptracker"                src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
   <webview id="wv-entityintel"                src="about:blank"                                  allowpopups webpreferences="allowRunningInsecureContent=yes, javascript=yes"></webview>
+</div>
+<div class="ticker-bar">
+  <div class="ticker-label">⬡ ENTITY</div>
+  <div class="ticker-track" id="tickerTrack">
+    <div style="padding:0 14px;color:#2A4060;font-size:10px">Loading...</div>
+  </div>
 </div>
 
 <script>
@@ -328,7 +363,9 @@ let activeTab = 'report';
 
 const TABS = {
   report:      () => `http://127.0.0.1:${PHP_PORT}/pinellas_report/`,
-  sales:       () => `http://127.0.0.1:${PHP_PORT}/realestate_tracker/`,
+  sales:       () => `http://127.0.0.1:${PHP_PORT}/pinellas_sales_registry/`,
+  llclookup:   () => `http://127.0.0.1:${PHP_PORT}/realestate_tracker/`,
+  radar:       () => `http://127.0.0.1:${PHP_PORT}/pinellas_radar/`,
   matchmaker:  () => `http://127.0.0.1:${PHP_PORT}/pinellis_matchmaker/`,
   fliptracker: () => `http://127.0.0.1:${PHP_PORT}/pinellas_fliptracker/`,
   entityintel: () => `http://127.0.0.1:${PHP_PORT}/entity_intel/`,
@@ -350,7 +387,7 @@ async function init() {
         if (reportWv) {
           reportWv.addEventListener('did-finish-load', () => {
             setTimeout(() => {
-              ['sales','matchmaker','fliptracker','entityintel'].forEach(tab => {
+              ['sales','llclookup','radar','matchmaker','fliptracker','entityintel'].forEach(tab => {
                 const wv = document.getElementById('wv-' + tab);
                 if (wv && (wv.src === 'about:blank' || !wv.src)) wv.src = TABS[tab]();
               });
@@ -436,6 +473,45 @@ document.addEventListener('keydown', e => {
 });
 
 init();
+
+async function loadTicker() {
+  try {
+    const res = await fetch(`http://127.0.0.1:${PHP_PORT}/entity_intel/api/ticker.php`);
+    const data = await res.json();
+    if (!data.success || !data.entities || !data.entities.length) return;
+
+    const items = data.entities.map(e => {
+      const recent = parseFloat(e.vol_recent) || 0;
+      const prior  = parseFloat(e.vol_prior)  || 0;
+      const vol    = parseFloat(e.total_vol_m) || 0;
+      const volStr = vol >= 1000 ? '$' + (vol/1000).toFixed(1) + 'B' : '$' + vol.toFixed(0) + 'M';
+      let dir, chgStr, arrow;
+      if (prior > 0 && recent > 0) {
+        const chg = ((recent - prior) / prior * 100);
+        if (chg > 0.5)       { dir = 'up';   arrow = '▲'; chgStr = '+' + chg.toFixed(1) + '%'; }
+        else if (chg < -0.5) { dir = 'down'; arrow = '▼'; chgStr = chg.toFixed(1) + '%'; }
+        else                 { dir = 'flat'; arrow = '●'; chgStr = '—'; }
+      } else if (recent > 0) {
+        dir = 'new'; arrow = '★'; chgStr = 'NEW';
+      } else {
+        dir = 'flat'; arrow = '●'; chgStr = '—';
+      }
+      const name = String(e.display_name || e.canonical_name || '').substring(0, 22);
+      return `<div class="ticker-item">
+        <span class="ticker-name">${name}</span>
+        <span class="ticker-vol">${volStr}</span>
+        <span class="ticker-chg ${dir}">${arrow} ${chgStr}</span>
+      </div>`;
+    }).join('');
+
+    const track = document.getElementById('tickerTrack');
+    if (track) track.innerHTML = items + items;
+  } catch (e) {
+    console.error('Ticker error:', e.message);
+  }
+}
+setTimeout(loadTicker, 2000);
+setInterval(loadTicker, 60000);
 </script>
 </body>
 </html>

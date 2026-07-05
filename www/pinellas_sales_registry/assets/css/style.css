@@ -1,0 +1,35 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --teal: #2ABFB0; --teal-light: #5ED8CC;
+  --gold: #C9A84C; --bg: #060D1A; --bg2: #0B1525; --bg3: #0F1E35;
+  --border: #1A2E4A; --text: #EDF2F7; --text2: #94A3B8; --text3: #4A6080;
+}
+body {
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, 'Montserrat', system-ui, sans-serif;
+  padding: 24px;
+}
+.page-hero { margin-bottom: 20px; }
+.hero-eyebrow { font-size: 10px; letter-spacing: 0.15em; color: var(--teal); text-transform: uppercase; margin-bottom: 6px; }
+.hero-title { font-size: 28px; font-weight: 300; line-height: 1.2; margin-bottom: 8px; font-family: 'Cormorant Garamond', serif; }
+.hero-title span { color: var(--teal-light); font-style: italic; }
+.hero-desc { font-size: 13px; color: var(--text2); }
+
+.filter-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-bottom: 16px; max-width: 800px; }
+.filter-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text3); margin-bottom: 4px; display: block; }
+.filter-input { width: 100%; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 9px 12px; font-size: 14px; margin-bottom: 12px; }
+.filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.filter-actions { display: flex; gap: 10px; }
+.btn-apply { padding: 10px 24px; background: var(--teal); border: none; border-radius: 6px; color: #000; font-weight: 600; font-size: 13px; cursor: pointer; }
+.btn-clear { padding: 10px 20px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; color: var(--text2); font-size: 13px; cursor: pointer; }
+
+.page-info { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { background: var(--bg3); color: var(--text3); font-weight: 500; padding: 10px 8px; text-align: left; white-space: nowrap; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+td { padding: 10px 8px; border-bottom: 1px solid rgba(26,46,74,0.5); }
+tr:hover td { background: var(--bg3); }
+
+.pagination { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 16px 0; flex-wrap: wrap; }
+.page-btn { padding: 6px 12px; background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; color: var(--text2); font-size: 12px; cursor: pointer; }
+.page-btn.active { background: var(--teal); border-color: var(--teal); color: #000; font-weight: 600; }

@@ -12,23 +12,6 @@
 <body>
 <div class="app-shell">
 
-<nav class="portfolio-nav">
-  <span class="portfolio-nav-label">Portfolio</span>
-  <a href="http://localhost:8080/realestate_tracker/" class="portfolio-nav-link gold-active"><span class="nav-dot"></span>Pinellis Sales</a>
-  <div class="portfolio-nav-divider"></div>
-  <a href="http://localhost:8080/pinellis_matchmaker/" class="portfolio-nav-link active"><span class="nav-dot"></span>Pinellis Matchmaker</a>
-  <div class="portfolio-nav-divider"></div>
-  <a href="http://localhost:8080/sarasota/" class="portfolio-nav-link coral-active"><span class="nav-dot"></span>Sarasota Sales</a>
-  <div class="portfolio-nav-divider"></div>
-  <a href="http://localhost:8080/sarasota_matchmaker/" class="portfolio-nav-link coral-active"><span class="nav-dot"></span>Sarasota Matchmaker</a>
-  <div class="portfolio-nav-divider"></div>
-  <a href="http://localhost:8080/martin/" class="portfolio-nav-link martin-nav"><span class="nav-dot"></span>Martin Sales</a>
-  <div class="portfolio-nav-divider"></div>
-  <a href="http://localhost:8080/martin_matchmaker/" class="portfolio-nav-link martin-nav"><span class="nav-dot"></span>Martin Matchmaker</a>
-  <div class="portfolio-nav-divider"></div>
-  <a href="http://localhost:8080/entity_intel/" class="portfolio-nav-link violet-active"><span class="nav-dot"></span>Entity Intel</a>
-</nav>
-
 <nav class="topnav">
   <div class="topnav-brand">
     <div class="brand-emblem">⟷</div>

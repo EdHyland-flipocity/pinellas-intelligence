@@ -43,7 +43,19 @@
     </header>
 
     <!-- KPI Strip -->
-    <div class="kpi-strip" id="kpiStrip">
+    <div class="filter-card" style="max-width:400px;margin-bottom:16px;">
+  <label class="filter-label" style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3, #4A6080);margin-bottom:4px;display:block;">Property Type</label>
+  <select class="filter-input" id="landUseFilter" onchange="loadData()" style="width:100%;background:var(--bg3,#0F1E35);border:1px solid var(--border,#1A2E4A);border-radius:6px;color:var(--text,#EDF2F7);padding:9px 12px;font-size:14px;">
+    <option value="">All Property Types</option>
+    <option value="01">Single Family</option>
+    <option value="04">Condominium</option>
+    <option value="02">Mobile Home</option>
+    <option value="08">Multi-Family</option>
+    <option value="00">Vacant Residential</option>
+    <option value="09">Multi-Family (10+)</option>
+  </select>
+</div>
+<div class="kpi-strip" id="kpiStrip">
         <div class="kpi-cell gold">
             <div class="kpi-label">Total Transactions</div>
             <div class="kpi-value" id="kpiTotal">—</div>

@@ -455,3 +455,19 @@ function closeModal(){
 
 function escHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function escAttr(s){return String(s).replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+const PRINT_CHART_IDS = ['chartGain','chartHold','chartYear'];
+window.addEventListener('beforeprint', () => {
+  PRINT_CHART_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    const chart = el && Chart.getChart(el);
+    if (chart) chart.resize();
+  });
+});
+window.addEventListener('afterprint', () => {
+  PRINT_CHART_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    const chart = el && Chart.getChart(el);
+    if (chart) chart.resize();
+  });
+});
